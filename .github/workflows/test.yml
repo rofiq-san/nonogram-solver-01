@@ -1,0 +1,16 @@
+name: test
+on: [push, pull_request]
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download practice kit
+        run: curl -sSL -m 120 "https://make.fun/c/nonogram-solver-01-run-20261202/kit" -o kit.tar.gz && tar xzf kit.tar.gz
+      - name: Run solver on practice set
+        run: mkdir -p out && MAKEFUN_INPUT_DIR=nonogram-solver-01-run-20261202-kit/practice/input MAKEFUN_OUTPUT_DIR=out timeout 60 node main.ts
+      - name: Check solutions
+        run: node test/check.mjs nonogram-solver-01-run-20261202-kit/practice/input out 6
